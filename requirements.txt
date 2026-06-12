@@ -1,0 +1,13 @@
+# Web UI
+flask>=3.0.0
+
+# MCP server
+mcp>=1.0.0
+httpx>=0.27.0
+pydantic>=2.0.0
+
+# Product creator + registry sync (browser automation)
+nodriver>=0.34
+
+# Artwork prep
+Pillow>=10.0.0

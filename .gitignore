@@ -1,0 +1,29 @@
+# ── Secrets ───────────────────────────────────────────────
+.env
+*.env
+!.env.example
+
+# ── Python ────────────────────────────────────────────────
+.venv/
+.venv_test/
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Local registry & run artifacts ────────────────────────
+kunaki-products.json
+*.result.json
+*.log
+
+# ── Debug screenshots produced at runtime ─────────────────
+kunaki_*.png
+yhtbt_*.png
+
+# ── Personal product configs, prepped art, scratch ────────
+yhtbt_cd.json
+yhtbt_prepped/
+_recon.py
+_create_yhtbt.py
+
+# ── OS ────────────────────────────────────────────────────
+.DS_Store

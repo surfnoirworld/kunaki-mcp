@@ -1,0 +1,23 @@
+{
+  "product_type": "vinyl",
+  "vinyl_type": "12_black",
+  "title": "YHTBT — Cam Murdoch",
+
+  "audio": {
+    "side_a": "audio/side_a.wav",
+    "side_b": "audio/side_b.wav"
+  },
+
+  "artwork": {
+    "cover":   "artwork/jacket_3675x3675.jpg",
+    "label_a": "artwork/label_a_992x992.jpg",
+    "label_b": "artwork/label_b_992x992.jpg"
+  },
+
+  "_specs": {
+    "cover":   "12-inch jacket cover — 3675 × 3675 px (311 × 311 mm) — JPG 300 DPI",
+    "label_a": "Side A center label — 992 × 992 px (84 × 84 mm) — JPG 300 DPI",
+    "label_b": "Side B center label — 992 × 992 px — JPG 300 DPI",
+    "audio":   "WAV, MP3, AAC — max 20 minutes per side at 33 RPM"
+  }
+}

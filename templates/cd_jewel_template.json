@@ -1,0 +1,30 @@
+{
+  "product_type": "cd",
+  "case_type": "jewel",
+  "title": "Album Title",
+  "artist": "Artist Name",
+  "publisher": "Your Label",
+  "volume_label": "ALBUMVOL",
+  "include_barcode": true,
+
+  "audio": [
+    "audio/01_track_name.wav",
+    "audio/02_track_name.wav",
+    "audio/03_track_name.wav"
+  ],
+
+  "artwork": {
+    "disc":  "artwork/disc_1394x1394.jpg",
+    "front": "artwork/front_cover_1423x1411.jpg",
+    "back":  "artwork/back_insert_1423x1411.jpg",
+    "tray":  "artwork/tray_card_1772x1385.jpg"
+  },
+
+  "_specs": {
+    "disc":  "Square disc print — 1394 × 1394 px (118 × 118 mm) — JPG 300 DPI",
+    "front": "Front cover — 1423 × 1411 px (120.5 × 119.5 mm) — JPG 300 DPI",
+    "back":  "Inside insert — 1423 × 1411 px — JPG 300 DPI",
+    "tray":  "Tray card (includes both spines) — 1772 × 1385 px (150 × 117.25 mm) — JPG 300 DPI",
+    "audio": "WAV, MP3, AAC, M4A — up to 25 tracks, 80 min total"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_readme": "Kunaki Product ID registry. Copy to kunaki-products.json. The creator records submissions here; kunaki_sync_products.py backfills the PX… Product IDs Kunaki assigns after production.",
+  "EXAMPLE_ALBUM": {
+    "cd_jewel": "PX00XXXXXX",
+    "_artist": "Artist Name",
+    "_title": "Album Title"
+  },
+  "_catalog": {}
+}

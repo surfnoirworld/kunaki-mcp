@@ -1,0 +1,23 @@
+{
+  "product_type": "vinyl",
+  "vinyl_type": "12_picture",
+  "title": "YHTBT — Cam Murdoch (Picture Vinyl)",
+
+  "audio": {
+    "side_a": "audio/side_a.wav",
+    "side_b": "audio/side_b.wav"
+  },
+
+  "artwork": {
+    "cover":     "artwork/jacket_3675x3675.jpg",
+    "picture_a": "artwork/picture_a_3540x3540.jpg",
+    "picture_b": "artwork/picture_b_3540x3540.jpg"
+  },
+
+  "_specs": {
+    "cover":     "12-inch jacket cover — 3675 × 3675 px (311 × 311 mm) — JPG 300 DPI",
+    "picture_a": "Side A picture (under grooves) — 3540 × 3540 px (300 × 300 mm) — JPG 300 DPI",
+    "picture_b": "Side B picture (under grooves) — 3540 × 3540 px — JPG 300 DPI",
+    "audio":     "WAV, MP3 — max 20 min/side. Picture vinyl works best with content ≤ 18 min/side"
+  }
+}

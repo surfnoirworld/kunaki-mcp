@@ -1,0 +1,4 @@
+# Web UI + automation — requires Python 3.10+
+flask>=2.3.0
+nodriver>=0.34
+Pillow>=10.0.0

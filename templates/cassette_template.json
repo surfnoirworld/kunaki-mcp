@@ -1,0 +1,20 @@
+{
+  "product_type": "cassette",
+  "title": "YHTBT — Cam Murdoch",
+
+  "audio": {
+    "side_a": "audio/side_a.wav",
+    "side_b": "audio/side_b.wav"
+  },
+
+  "artwork": {
+    "label":  "artwork/cassette_label_1050x496.jpg",
+    "j_card": "artwork/j_card_1200x1110.jpg"
+  },
+
+  "_specs": {
+    "label":  "Cassette label — 1050 × 496 px (90 × 43 mm) — JPG 300 DPI. Window area: 708 × 177 px centered 177px from top",
+    "j_card": "J-card total — 1200 × 1110 px. Front panel: 180px, Spine: 134px, Back panel: 796px",
+    "audio":  "90-minute cassette (38 min per side). WAV/MP3/AAC"
+  }
+}
