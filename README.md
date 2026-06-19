@@ -79,7 +79,14 @@ All artwork is **JPG, 300 DPI, RGB**. CD jewel-case specs:
 | back (inside insert) | 1423 × 1411 |
 | tray (incl. spines) | 1772 × 1385 |
 
-(See `templates/` for vinyl and cassette specs.)
+12" black vinyl uses four slots — front + back jacket (3675 × 3675) and Side A/B
+record labels (1200 × 1200). (See `templates/` for the full vinyl and cassette specs.)
+
+> **Vinyl audio is per-side.** Unlike CD's flat track list, a vinyl config splits
+> audio into `audio.side_a` / `audio.side_b` (each a list of track paths, ≤ 9 tracks
+> and ≤ 20 min per side). See `templates/vinyl_12_black_template.json`. The vinyl
+> submission returns the `PX…` Product ID immediately (CD assigns it a few hours
+> later), though Kunaki still processes previews and the products-list entry async.
 
 ### 2. Write a config
 
@@ -134,10 +141,12 @@ single-address orders over $400.
 
 - ✅ MCP fulfillment server — verified against the live API
 - ✅ CD jewel-case creation — verified end-to-end (login → 14 uploads → submit → Product ID)
+- ✅ **12" black vinyl creation** — verified end-to-end (4 artwork + per-side tracks → submit → Product ID)
 - ✅ Registry sync
-- ⬚ DVD / vinyl / cassette creation — the submission forms differ per format;
-  map each in `ARTWORK_WIDGETS` / `FORMAT_NAV` in `kunaki_create_product.py`
-  against the live page (the CD flow is the template).
+- ⬚ DVD / cassette / other vinyl variants (picture · 7" · color) — the submission
+  forms differ per format; map each in `ARTWORK_SPECS` / `ARTWORK_WIDGETS` /
+  `FORMAT_NAV` / `VINYL_SUBMIT_ACTION` in `kunaki_create_product.py` against the
+  live page (the CD and 12"-black flows are the templates).
 
 ## License
 

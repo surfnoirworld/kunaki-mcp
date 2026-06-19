@@ -44,10 +44,13 @@ ARTWORK_SPECS = {
         "cover":  (3236, 2173),
         "insert": (1500, 2175),
     },
+    # Verified against live ProductSubmissionVinyl2023.asp (recon 2026-06-18):
+    # front + back jacket (3675²) and Side A/B record labels (1200²).
     "vinyl_12_black": {
-        "cover":   (3675, 3675),
-        "label_a": (992, 992),
-        "label_b": (992, 992),
+        "front":  (3675, 3675),
+        "back":   (3675, 3675),
+        "disc_a": (1200, 1200),
+        "disc_b": (1200, 1200),
     },
     "vinyl_12_picture": {
         "cover":     (3675, 3675),

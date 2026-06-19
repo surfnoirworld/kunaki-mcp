@@ -21,8 +21,11 @@ yhtbt_*.png
 
 # ── Personal product configs, prepped art, scratch ────────
 yhtbt_cd.json
+yhtbt_vinyl.json
 yhtbt_prepped/
+*_prepped/
 _recon.py
+_recon_vinyl.py
 _create_yhtbt.py
 
 # ── OS ────────────────────────────────────────────────────

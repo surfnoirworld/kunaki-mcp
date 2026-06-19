@@ -1,23 +1,29 @@
 {
   "product_type": "vinyl",
   "vinyl_type": "12_black",
-  "title": "YHTBT — Cam Murdoch",
+  "title": "Album Title",
+  "artist": "Artist Name",
+  "publisher": "The Lab",
+  "volume_label": "SHORTLABEL",
 
   "audio": {
-    "side_a": "audio/side_a.wav",
-    "side_b": "audio/side_b.wav"
+    "side_a": ["audio/a1.wav", "audio/a2.wav"],
+    "side_b": ["audio/b1.wav", "audio/b2.wav"]
   },
 
   "artwork": {
-    "cover":   "artwork/jacket_3675x3675.jpg",
-    "label_a": "artwork/label_a_992x992.jpg",
-    "label_b": "artwork/label_b_992x992.jpg"
+    "front":  "artwork/front_3675x3675.jpg",
+    "back":   "artwork/back_3675x3675.jpg",
+    "disc_a": "artwork/disc_a_1200x1200.jpg",
+    "disc_b": "artwork/disc_b_1200x1200.jpg"
   },
 
   "_specs": {
-    "cover":   "12-inch jacket cover — 3675 × 3675 px (311 × 311 mm) — JPG 300 DPI",
-    "label_a": "Side A center label — 992 × 992 px (84 × 84 mm) — JPG 300 DPI",
-    "label_b": "Side B center label — 992 × 992 px — JPG 300 DPI",
-    "audio":   "WAV, MP3, AAC — max 20 minutes per side at 33 RPM"
+    "front":  "Front jacket — 3675 × 3675 px — JPG/JPEG/BMP, 300 DPI. Keep text away from edges.",
+    "back":   "Back jacket — 3675 × 3675 px — JPG/JPEG/BMP, 300 DPI.",
+    "disc_a": "Side A record label — 1200 × 1200 px — JPG/JPEG/BMP, 300 DPI.",
+    "disc_b": "Side B record label — 1200 × 1200 px — JPG/JPEG/BMP, 300 DPI.",
+    "audio":  "Per-track, any format (Kunaki converts). Max 20 min/side, max 9 tracks/side.",
+    "verified": "Slots + ids captured from live ProductSubmissionVinyl2023.asp on 2026-06-18."
   }
 }

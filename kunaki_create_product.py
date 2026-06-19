@@ -59,10 +59,13 @@ ARTWORK_SPECS = {
         "cover":     (3236, 2173, "DVD case cover + spine"),
         "insert":    (1500, 2175, "DVD case insert"),
     },
+    # Verified against the live ProductSubmissionVinyl2023.asp form (recon 2026-06-18):
+    # four artwork slots — front jacket, back jacket, Side A label, Side B label.
     "vinyl_12_black": {
-        "cover":     (3675, 3675, "12-inch jacket cover"),
-        "label_a":   (992,  992,  "Side A center label"),
-        "label_b":   (992,  992,  "Side B center label"),
+        "front":     (3675, 3675, "Front vinyl jacket"),
+        "back":      (3675, 3675, "Back vinyl jacket"),
+        "disc_a":    (1200, 1200, "Side A record label"),
+        "disc_b":    (1200, 1200, "Side B record label"),
     },
     "vinyl_12_picture": {
         "cover":     (3675, 3675, "12-inch jacket cover"),
@@ -98,14 +101,35 @@ ARTWORK_WIDGETS = {
         "disc":  ("JewelCaseDiscFile",   "idDiscFileUpload",   "DiscProgressBar",   "MyDiscForm"),
         "tray":  ("JewelCaseBackFile",   "idBackFileUpload",   "BackProgressBar",   "MyBackForm"),
     },
-    # cd_jacket / cd_dvdcase / vinyl_* / cassette: map when assets are available.
+    # 12" black vinyl — captured from live ProductSubmissionVinyl2023.asp (recon 2026-06-18).
+    # Note Kunaki reuses the CD progress/form ids (Front/Inside/Disc/Back) across the
+    # four vinyl slots; the file-input + button ids are the vinyl-specific part.
+    "vinyl_12_black": {
+        "front":  ("VinylFrontFile",  "idVinylFrontFileUpload", "FrontProgressBar",  "MyFrontForm"),
+        "back":   ("VinylBackFile",   "idVinylBackFileUpload",  "InsideProgressBar", "MyInsideForm"),
+        "disc_a": ("VinylDiscAFile",  "idVinylDiscAFileUpload", "DiscProgressBar",   "MyDiscForm"),
+        "disc_b": ("VinylDiscBFile",  "idVinylDiscBFileUpload", "BackProgressBar",   "MyBackForm"),
+    },
+    # cd_jacket / cd_dvdcase / vinyl_12_picture / vinyl_7 / cassette: map when assets are available.
 }
 
 # Per-format navigation: the "Make new …" button on the products list, and the
 # config-page submit that opens the audio+artwork submission form.
 FORMAT_NAV = {
-    "cd": {"make_button": "Make new CD", "upload_submit": "upload audio files"},
-    # dvd / bluray / vinyl / cassette: fill in after live recon with real assets.
+    "cd":    {"make_button": "Make new CD",    "upload_submit": "upload audio files"},
+    "vinyl": {"make_button": "Make new Vinyl", "upload_submit": "upload Audio files and artwork"},
+    # dvd / bluray / cassette: fill in after live recon with real assets.
+}
+
+# The vinyl config page (product-vinyl.html) shows several vinyl variants, each in its
+# own <form>. The submit buttons are identically labelled, so we pick the right one by
+# the form's action URL. Only 12_black is fully mapped (artwork widgets known); the
+# others are navigable but need their own submission-form recon before they'll fill.
+VINYL_SUBMIT_ACTION = {
+    "12_black":   "ProductSubmissionVinyl2023.asp",
+    "12_picture": "ProductSubmissionPictureVinyl2023.asp",
+    "7":          "ProductSubmissionVinyl2024.asp",
+    "color":      "ProductSubmissionColorVinyl2024.asp",
 }
 
 # Marker text shown on the post-submit ProductSubmissionStatus page = success.
@@ -148,11 +172,17 @@ def load_config(path: str) -> dict:
             p = base / p
         return str(p.expanduser().resolve())
 
+    def expand_audio(v):
+        # A side may be a single path (str) or a list of track paths (vinyl).
+        if isinstance(v, list):
+            return [expand(a) for a in v]
+        return expand(v)
+
     if "audio" in cfg:
         if isinstance(cfg["audio"], list):
             cfg["audio"] = [expand(a) for a in cfg["audio"]]
         elif isinstance(cfg["audio"], dict):
-            cfg["audio"] = {k: expand(v) for k, v in cfg["audio"].items()}
+            cfg["audio"] = {k: expand_audio(v) for k, v in cfg["audio"].items()}
     if "artwork" in cfg:
         cfg["artwork"] = {k: expand(v) for k, v in cfg["artwork"].items()}
     return cfg
@@ -173,8 +203,16 @@ def validate_config(cfg: dict) -> list:
                 errors.append(f"Audio file not found: {a}")
     elif isinstance(audio, dict):
         for side, a in audio.items():
-            if a and not Path(a).exists():
-                errors.append(f"Audio file not found ({side}): {a}")
+            paths = a if isinstance(a, list) else ([a] if a else [])
+            for p in paths:
+                if not Path(p).exists():
+                    errors.append(f"Audio file not found ({side}): {p}")
+        # Vinyl side limits: ≤ 9 tracks/side (TA1..TA9 / TB1..TB9 slots on the form).
+        if cfg.get("product_type") == "vinyl":
+            for side in ("side_a", "side_b"):
+                n = len(audio.get(side, []) or [])
+                if n > 9:
+                    errors.append(f"{side} has {n} tracks; Kunaki vinyl allows max 9 per side")
     for key, path in cfg.get("artwork", {}).items():
         if path and not Path(path).exists():
             errors.append(f"Artwork file not found ({key}): {path}")
@@ -381,13 +419,32 @@ async def navigate_to_create_form(tab, cfg: dict) -> bool:
     await make.click()
     await asyncio.sleep(3)
 
-    print("  → Selecting the audio+artwork upload option…")
-    sub = await _select_first(tab, f'input[type="submit"][value*="{nav["upload_submit"]}" i]', timeout=8)
-    if not sub:
-        await tab.save_screenshot(str(Path(__file__).parent / "kunaki_debug_form_nav.png"))
-        print("  [FAIL] Could not find the upload-audio submit button.")
-        return False
-    await sub.click()
+    # Vinyl: the config page has one <form> per variant, all with the same submit
+    # label, so click the submit inside the form whose action matches this vinyl_type.
+    if pt == "vinyl":
+        vtype = (cfg.get("vinyl_type", "12_black") or "12_black")
+        action = VINYL_SUBMIT_ACTION.get(vtype)
+        if not action:
+            print(f"  [FAIL] vinyl_type '{vtype}' not mapped. Known: {list(VINYL_SUBMIT_ACTION)}")
+            return False
+        print(f"  → Selecting the '{vtype}' vinyl form (action ~ {action})…")
+        clicked = await tab.evaluate(
+            "(function(act){var fs=document.querySelectorAll('form');"
+            "for(var i=0;i<fs.length;i++){if((fs[i].action||'').indexOf(act)>-1){"
+            "var s=fs[i].querySelector('input[type=submit],button[type=submit]');"
+            "if(s){s.click();return fs[i].action;}}}return '';})(%s)" % json.dumps(action))
+        if not clicked:
+            await tab.save_screenshot(str(Path(__file__).parent / "kunaki_debug_form_nav.png"))
+            print(f"  [FAIL] No vinyl form matched action '{action}'.")
+            return False
+    else:
+        print("  → Selecting the audio+artwork upload option…")
+        sub = await _select_first(tab, f'input[type="submit"][value*="{nav["upload_submit"]}" i]', timeout=8)
+        if not sub:
+            await tab.save_screenshot(str(Path(__file__).parent / "kunaki_debug_form_nav.png"))
+            print("  [FAIL] Could not find the upload-audio submit button.")
+            return False
+        await sub.click()
 
     # The submission form is JS-built; wait for the first artwork input to exist.
     widgets = ARTWORK_WIDGETS.get(spec_key(cfg), {})
@@ -472,16 +529,34 @@ async def fill_upload_form(tab, cfg: dict, user_id: str, password: str) -> dict:
             continue
         await _start_upload_and_wait(tab, fid, bid, pid_, form, path, f"art:{art_key}")
 
-    # ── Audio tracks (T1..Tn) ─────────────────────────────────────────────────────
-    print(f"  → Uploading {len(tracks)} audio track(s)…")
-    for i, track in enumerate(tracks, start=1):
-        ok = await _start_upload_and_wait(
-            tab, f"T{i}", f"idT{i}Upload", f"T{i}ProgressBar", f"MyT{i}Form", track, f"track{i}")
-        if ok:
-            t = _track_title(track, i, artist)
-            await tab.evaluate(f"var e=document.getElementById('Track{i}'); if(e) e.value={json.dumps(t)};")
+    # ── Audio tracks ──────────────────────────────────────────────────────────────
+    if cfg.get("product_type") == "vinyl":
+        # Vinyl audio is uploaded per-track, split across Side A and Side B:
+        # inputs TA1..TA9 / TB1..TB9, titles TrackTitleA{i} / TrackTitleB{i}.
+        sides = audio if isinstance(audio, dict) else {}
+        for side, prefix in (("side_a", "A"), ("side_b", "B")):
+            side_tracks = sides.get(side, []) or []
+            print(f"  → Uploading {len(side_tracks)} track(s) to Side {prefix}…")
+            for i, track in enumerate(side_tracks, start=1):
+                ok = await _start_upload_and_wait(
+                    tab, f"T{prefix}{i}", f"idT{prefix}{i}Upload",
+                    f"T{prefix}{i}ProgressBar", f"MyT{prefix}{i}Form", track, f"side{prefix}:{i}")
+                if ok:
+                    t = _track_title(track, i, artist)
+                    await tab.evaluate(
+                        f"var e=document.getElementById('TrackTitle{prefix}{i}'); "
+                        f"if(e) e.value={json.dumps(t)};")
+    else:
+        print(f"  → Uploading {len(tracks)} audio track(s)…")
+        for i, track in enumerate(tracks, start=1):
+            ok = await _start_upload_and_wait(
+                tab, f"T{i}", f"idT{i}Upload", f"T{i}ProgressBar", f"MyT{i}Form", track, f"track{i}")
+            if ok:
+                t = _track_title(track, i, artist)
+                await tab.evaluate(f"var e=document.getElementById('Track{i}'); if(e) e.value={json.dumps(t)};")
 
     # ── Step 3: product info ─────────────────────────────────────────────────────
+    # Vinyl uses id 'VolumeLabel'; CD uses 'TVolumeLabel'. Set whichever is present.
     title = cfg["title"]
     publisher = cfg.get("publisher") or artist or "The Lab"
     volume = (cfg.get("volume_label") or title)[:16]
@@ -490,7 +565,8 @@ async def fill_upload_form(tab, cfg: dict, user_id: str, password: str) -> dict:
         "(function(){"
         f"var t=document.getElementById('Title'); if(t) t.value={json.dumps(title)};"
         f"var p=document.getElementById('Publisher'); if(p) p.value={json.dumps(publisher)};"
-        "document.querySelectorAll('#TVolumeLabel,[name=TVolumeLabel]').forEach(function(e){e.value=%s;});"
+        "document.querySelectorAll('#VolumeLabel,[name=VolumeLabel],#TVolumeLabel,[name=TVolumeLabel]')"
+        ".forEach(function(e){e.value=%s;});"
         "})()" % json.dumps(volume))
 
     await tab.save_screenshot(str(debug_dir / "kunaki_before_submit.png"))
@@ -571,7 +647,9 @@ async def _create_product_async(cfg: dict, user_id: str, password: str,
     print("[nodriver] Starting Chrome...", flush=True)
     browser = await uc.start(
         headless=not headed,
+        sandbox=False,  # required where Chrome's own sandbox can't init (CI/headless/root)
         browser_args=[
+            "--no-sandbox",
             "--no-first-run",
             "--no-default-browser-check",
         ],
